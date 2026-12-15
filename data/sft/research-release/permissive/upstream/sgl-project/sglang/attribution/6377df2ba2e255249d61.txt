@@ -1,0 +1,41 @@
+/**
+ * JIT wrapper for single-backend fused metadata copy kernel.
+ *
+ * This struct provides a unified interface for launching the fused metadata copy
+ * kernel with different forward modes. It constructs the parameter struct and
+ * launches the unified kernel.
+ *
+ * IMPLEMENTATION:
+ * - Extracts raw pointers from TensorView objects
+ * - Constructs FusedMetadataCopyParams with nested SourcePointers/DestinationPointers
+ * - Calculates grid configuration based on maximum work size
+ * - Launches fused_metadata_copy_kernel with __grid_constant__ parameters
+ *
+ * @tparam FORWARD_MODE Forward mode: 0=DECODE, 1=TARGET_VERIFY, 2=DRAFT_EXTEND
+ * @tparam HAS_REAL_PAGE_TABLE Whether real_page_table tensors are present
+ * @tparam HAS_FLASHMLA Whether FlashMLA metadata tensors are present
+ */
+
+/**
+ * JIT wrapper for multi-backend fused metadata copy kernel.
+ *
+ * This kernel optimizes the common case where metadata needs to be copied from
+ * one source to THREE destination backends in a single kernel launch. This is
+ * 3x faster than launching three separate kernels due to:
+ * - Reduced kernel launch overhead (1 launch instead of 3)
+ * - Improved memory coalescing (source read once, written to 3 destinations)
+ * - Better GPU occupancy and instruction-level parallelism
+ *
+ * USAGE: Primarily for speculative decoding with multiple draft models, where
+ * the same source metadata needs to be replicated to multiple backend contexts.
+ *
+ * LIMITATION: Currently only supports DECODE mode, which is the most frequently
+ * used mode in speculative decoding scenarios.
+ *
+ * IMPLEMENTATION:
+ * - Constructs FusedMetadataCopyMultiParams with 1 SourcePointers + 3 DestinationPointers
+ * - Launches fused_metadata_copy_multi_kernel with __grid_constant__ parameters
+ *
+ * @tparam HAS_REAL_PAGE_TABLE Whether real_page_table tensors are present
+ * @tparam HAS_FLASHMLA Whether FlashMLA metadata tensors are present
+ */

@@ -1,0 +1,5 @@
+// SPDX-FileCopyrightText: Copyright 2023-2024 SGLang Team
+// SPDX-License-Identifier: Apache-2.0
+// Derived from SGLang hc_apply_sum.cuh and hc_raw_transition.cuh at
+// 9cdd6624fe115979b0a0e6c588d9de5ddfeaafe2.
+// Modified 2026-11-04: FlashInfer vectors and framework-independent launch parameters.

@@ -1,0 +1,50 @@
+/*
+ * Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// Fused post-mapping + TF32 HC prenorm GEMM on B200 (SM100).
+//
+// Mathematical formula:
+//   new_r[i, hc, h] = post_mix[i, hc] * x[i, h]
+//                   + sum_j comb_mix[i, j, hc] * residual[i, j, h]
+//   D[i, n]       = sum_{hc, h} new_r[i, hc, h] * W[n, hc, h]
+//   sqr[i]        = sum_{hc, h} new_r[i, hc, h]^2      (bf16-rounded)
+//
+// Shape:
+//   residual [M, HC_MULT, hidden]   bf16
+//   x        [M, hidden]            bf16
+//   post_mix [M, HC_MULT]           fp32
+//   comb_mix [M, HC_MULT, HC_MULT]  fp32
+//   W        [N, HC_MULT*hidden]    fp32 (TF32)
+//   D        [M, N]                 fp32
+//   sqr      [M]                    fp32
+//
+// Kernel architecture (derived from DeepGEMM sm100_tf32_hc_prenorm_gemm):
+//   - BLOCK_M x BLOCK_N x BLOCK_K = 64 x 32 x 64, TF32 MMA on tcgen05
+//   - 256 threads per CTA (warps 0..3 = MMA group, warps 4..7 = pmap group)
+//   - new_r is NEVER materialized in GMEM - it is computed on-chip directly
+//     into TMEM (fp32) where UMMA consumes it.
+//   - Iteration order: outer h_tile (slow), inner hc_idx (fast). residual+x
+//     SMEM is reused for HC_MULT=4 consecutive MMA stages.
+//
+// Barriers:
+//   full_B[N_B_STAGES]      TMA -> MMA (B arrived in SMEM)
+//   empty_B[N_B_STAGES]     MMA -> TMA (B slot empty)
+//   full_input[N_INPUT]     TMA -> pmap (residual+x arrived)
+//   empty_input[N_INPUT]    pmap -> TMA (input slot empty)
+//   full_cast[2]            pmap -> MMA (A ready in TMEM)
+//   empty_cast[2]           MMA -> pmap (TMEM slot empty)
+//   full_mix[1]             TMA -> pmap (post_mix+comb_mix arrived)
+//   tmem_full[1]            MMA -> epilogue

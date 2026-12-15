@@ -1,0 +1,20 @@
+// Adapted from:
+// https://github.com/sgl-project/sglang/blob/v0.5.8/sgl-kernel/csrc/elementwise/topk.cu#L87
+// by: DarkSharpness
+// which at the same time is an optimized topk kernel copied from tilelang
+// kernel
+// Returns where exact recovery resumes when the threshold bin overflows the
+// candidate buffer; .needed is false otherwise.
+
+// ============================================================================
+// Multi-CTA cooperative RadixTopK for a single large row.
+// Adapted from https://github.com/flashinfer-ai/flashinfer/pull/2215
+// ============================================================================
+
+// ============================================================================
+// FilteredTopK — one CTA per row, for the non-cluster path.
+// Adapted from https://github.com/flashinfer-ai/flashinfer/pull/2215
+// ============================================================================
+
+// Compute optimal VEC_SIZE based on max_len and dtype
+// Returns 1, 2, 4, or 8

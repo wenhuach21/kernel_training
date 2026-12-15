@@ -1,0 +1,8 @@
+// M <= 2: each warp's W slice fits in registers, so it is preloaded there
+  // before the PDL wait -- no smem staging round-trip on the critical path.
+  // Sized for the worst case among the reg_sliced wpt values {8, 4}: wpt=4
+  // gives the larger per-warp slice (kHiddenVecs/4 vectors). Derived from
+  // kHiddenVecs (not hardcoded) because it depends on kMaxVecBytes, which is
+  // 32B on Blackwell but only 16B pre-Blackwell -- a fixed literal sized for
+  // Blackwell's narrower kHiddenVecs silently drops the back half of the
+  // hidden dim on pre-Blackwell architectures.

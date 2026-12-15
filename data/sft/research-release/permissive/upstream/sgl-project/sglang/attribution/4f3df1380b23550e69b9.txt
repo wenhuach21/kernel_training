@@ -1,0 +1,18 @@
+// Single-SM Interior Point Method (IPM) LP solver.
+//
+// Solves min c^T x subject to A x = b, x >= 0 with a barrier method:
+//   for step in 0..NUM_ITERS:
+//     ax2  = A * x^2
+//     ax2a = ax2 @ A^T          (cuBLASDx GEMM)
+//     ax2c = ax2 @ c            (cuBLASDx GEMM)
+//     d    = solve(ax2a, ax2c)  (cuSolverDx Cholesky/POSV)
+//     r    = d^T @ A
+//     d    = x * (c - r)
+//     x   *= 1 - 0.999 * d / max(d)
+//
+// Convergence is checked at the end and the kernel writes 0.5 to every
+// element on non-convergence (matches the historical Numba behavior).
+//
+// Adapted from DeepSeek-AI/LPLB's `minilp.cu`. Templated on (NC, NV,
+// BLOCK_DIM, SM_VER, NUM_ITERS) so each unique shape is compiled once via
+// sglang's tvm-ffi load_jit cache.

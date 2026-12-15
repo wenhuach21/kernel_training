@@ -1,0 +1,213 @@
+{
+  "external_licenses": {
+    "CUTLASS": {
+      "license_path": "permissive/upstream/NVIDIA/cutlass/LICENSE.txt",
+      "repo": "NVIDIA/cutlass",
+      "revision": "5c179edeb3e2abd0dd1da18bd1aa88ee98e4f8ee"
+    },
+    "Caffe": {
+      "license_path": "permissive/upstream/BVLC/caffe/LICENSE",
+      "repo": "BVLC/caffe",
+      "revision": "9b891540183ddc834a02b2bd81b31afae71b2153"
+    },
+    "DeepEP": {
+      "license_path": "permissive/upstream/deepseek-ai/DeepEP/LICENSE",
+      "repo": "deepseek-ai/DeepEP",
+      "revision": "f6aa38fe06cd4a0489e7730365d4e0114970a2f3"
+    },
+    "DeepGEMM": {
+      "license_path": "permissive/upstream/deepseek-ai/DeepGEMM/LICENSE",
+      "repo": "deepseek-ai/DeepGEMM",
+      "revision": "88965b078186ee7510ab9fc4f1d5ebc19adfa8d1"
+    },
+    "FBGEMM": {
+      "license_path": "permissive/upstream/pytorch/FBGEMM/LICENSE",
+      "repo": "pytorch/FBGEMM",
+      "revision": "ccba4f1531ae4b52c90f37dfc424a19dede0952e"
+    },
+    "FP6-LLM": {
+      "license_path": "permissive/upstream/usyd-fsalab/fp6_llm/LICENSE",
+      "repo": "usyd-fsalab/fp6_llm",
+      "revision": "12e83379f16a4ee1494be00db6956aab56baf620"
+    },
+    "FastVideo": {
+      "license_path": "permissive/upstream/hao-ai-lab/FastVideo/fastvideo-kernel/LICENSE",
+      "repo": "hao-ai-lab/FastVideo",
+      "revision": "c993d7393e1c5e76bc136ff55858731e3cb1fb99"
+    },
+    "FasterTransformer": {
+      "license_path": "permissive/upstream/NVIDIA/FasterTransformer/LICENSE",
+      "repo": "NVIDIA/FasterTransformer",
+      "revision": "df4a7534860137e060e18d2ebf019906120ea204"
+    },
+    "FlashMLA": {
+      "license_path": "permissive/upstream/deepseek-ai/FlashMLA/LICENSE",
+      "repo": "deepseek-ai/FlashMLA",
+      "revision": "98cea9223f942d0dac14e19a7151da860207d169"
+    },
+    "GPTQ-for-LLaMa": {
+      "license_path": "permissive/upstream/qwopqwop200/GPTQ-for-LLaMa/LICENSE.txt",
+      "repo": "qwopqwop200/GPTQ-for-LLaMa",
+      "revision": "e985b700f19e670bad9b949cd83056889dd31448"
+    },
+    "LPLB": {
+      "license_path": "permissive/upstream/DeepSeek-AI/LPLB/LICENSE",
+      "repo": "DeepSeek-AI/LPLB",
+      "revision": "0490f79452f7ef277e814449600b1b1dd4c663b3"
+    },
+    "SGLang": {
+      "license_path": "permissive/upstream/sgl-project/sglang/LICENSE",
+      "repo": "sgl-project/sglang",
+      "revision": "16ddadf3119607aac39e735f0b53b919ec9fb0bb"
+    },
+    "TensorRT-LLM": {
+      "license_path": "permissive/upstream/NVIDIA/TensorRT-LLM/LICENSE",
+      "repo": "NVIDIA/TensorRT-LLM",
+      "revision": "c340163223e85da76366e6d5ce5fc753b0a4a01b"
+    },
+    "TransformerEngine": {
+      "license_path": "permissive/upstream/NVIDIA/TransformerEngine/LICENSE",
+      "repo": "NVIDIA/TransformerEngine",
+      "revision": "6c8e8ad40f2948260bb4f51eae44d5488c6a6edc"
+    },
+    "aiter": {
+      "license_path": "permissive/upstream/ROCm/aiter/LICENSE",
+      "repo": "ROCm/aiter",
+      "revision": "66f3ad1ee5493b2f75be43b01abe6edaac69ad49"
+    },
+    "apex": {
+      "license_path": "permissive/upstream/NVIDIA/apex/LICENSE",
+      "repo": "NVIDIA/apex",
+      "revision": "4db540366dd9e3c1545825550685f630e3efbe01"
+    },
+    "cocoapi": {
+      "license_path": "permissive/upstream/cocodataset/cocoapi/license.txt",
+      "repo": "cocodataset/cocoapi",
+      "revision": "8c9bcc3cf640524c4c20a9c40e89cb6a2f2fa0e9"
+    },
+    "exllamav2": {
+      "license_path": "permissive/upstream/turboderp/exllamav2/LICENSE",
+      "repo": "turboderp/exllamav2",
+      "revision": "7dc12af3a81f34ac3f27cd7602ed539b638933ca"
+    },
+    "flash-attention": {
+      "license_path": "permissive/upstream/Dao-AILab/flash-attention/LICENSE",
+      "repo": "Dao-AILab/flash-attention",
+      "revision": "2676a7be000545279a692d97151eac0762df6842"
+    },
+    "flashinfer": {
+      "license_path": "permissive/upstream/flashinfer-ai/flashinfer/LICENSE",
+      "repo": "flashinfer-ai/flashinfer",
+      "revision": "26075a1331ff91530706567b59389c23cc143648"
+    },
+    "ggml": {
+      "license_path": "permissive/upstream/ggml-org/ggml/LICENSE",
+      "repo": "ggml-org/ggml",
+      "revision": "fca1caafea7de9fbd7efc733b9818f9cf2da3050"
+    },
+    "llama.cpp": {
+      "license_path": "permissive/upstream/ggml-org/llama.cpp/LICENSE",
+      "repo": "ggml-org/llama.cpp",
+      "revision": "07ba74babd586c6b5f558d196e3cf7cc1eea26f4"
+    },
+    "llm-awq": {
+      "license_path": "permissive/upstream/mit-han-lab/llm-awq/LICENSE",
+      "repo": "mit-han-lab/llm-awq",
+      "revision": "d6e797a42b9ef7778de8ee2352116e0f48a78d61"
+    },
+    "marlin": {
+      "license_path": "permissive/upstream/IST-DASLab/marlin/LICENSE",
+      "repo": "IST-DASLab/marlin",
+      "revision": "1f25790bdd49fba53106164a24666dade68d7c90"
+    },
+    "moonmath-ai/amd-kernels": {
+      "license_path": "permissive/upstream/moonmath-ai/amd-kernels/LICENSE",
+      "repo": "moonmath-ai/amd-kernels",
+      "revision": "73961f8ccebf057b9a223a46528a65fc35ba9273"
+    },
+    "tilelang": {
+      "license_path": "permissive/upstream/tile-ai/tilelang/LICENSE",
+      "repo": "tile-ai/tilelang",
+      "revision": "7a69bd54e28088cb588da71d26b1fdf5b3fe23d0"
+    },
+    "vLLM": {
+      "license_path": "permissive/upstream/vllm-project/vllm/LICENSE",
+      "repo": "vllm-project/vllm",
+      "revision": "72fab49ea5bef3e1ea66c2e019aeaa0032ab7fb8"
+    },
+    "xgrammar": {
+      "license_path": "permissive/upstream/mlc-ai/xgrammar/LICENSE",
+      "repo": "mlc-ai/xgrammar",
+      "revision": "d474cbc45c2f6c6212df50ee1b9bf259f9c29539"
+    }
+  },
+  "held": 2,
+  "held_rows": [
+    {
+      "id": "corpus-device-c9447975a138caaadf0bc1e5",
+      "path": "src/tl_templates/cuda/debug.h",
+      "reason": "introduced during the Microsoft collaboration period (2025-01-25); additional collaboration terms not available",
+      "repo": "tile-ai/tilelang"
+    },
+    {
+      "id": "corpus-device-838ca743ceac67638c5bab4a",
+      "path": "src/tl_templates/cuda/debug.h",
+      "reason": "introduced during the Microsoft collaboration period (2025-01-25); additional collaboration terms not available",
+      "repo": "tile-ai/tilelang"
+    }
+  ],
+  "published": 1077,
+  "published_by_repo": {
+    "Dao-AILab/causal-conv1d": 1,
+    "Dao-AILab/flash-attention": 1,
+    "NVIDIA/AMGX": 29,
+    "NVIDIA/DeepLearningExamples": 46,
+    "NVIDIA/FasterTransformer": 75,
+    "NVIDIA/Fuser": 12,
+    "NVIDIA/MatX": 7,
+    "NVIDIA/Megatron-LM": 1,
+    "NVIDIA/Model-Optimizer": 2,
+    "NVIDIA/TensorRT": 13,
+    "NVIDIA/TensorRT-LLM": 99,
+    "NVIDIA/TransformerEngine": 11,
+    "NVIDIA/apex": 17,
+    "NVIDIA/cccl": 1,
+    "NVIDIA/cuda-samples": 36,
+    "NVIDIA/cudnn-frontend": 3,
+    "NVIDIA/cutlass": 13,
+    "NVIDIA/nccl": 7,
+    "NVlabs/instant-ngp": 9,
+    "NVlabs/tiny-cuda-nn": 4,
+    "bitsandbytes-foundation/bitsandbytes": 1,
+    "bytedance/flux": 9,
+    "cupy/cupy": 9,
+    "deepseek-ai/DeepEP": 15,
+    "deepspeedai/DeepSpeed": 9,
+    "dmlc/dgl": 9,
+    "dmlc/xgboost": 2,
+    "facebookresearch/faiss": 2,
+    "flashinfer-ai/flashinfer": 136,
+    "ggml-org/llama.cpp": 9,
+    "kvcache-ai/ktransformers": 7,
+    "openai/blocksparse": 31,
+    "openppl-public/ppl.kernel.cuda": 91,
+    "pytorch/ao": 13,
+    "pytorch/pytorch": 55,
+    "rapidsai/raft": 3,
+    "sgl-project/sglang": 165,
+    "tile-ai/tilelang": 7,
+    "vllm-project/vllm": 117
+  },
+  "published_by_split": {
+    "train": 998,
+    "val": 79
+  },
+  "reviewed_rows": 1079,
+  "split_counts": {
+    "noncommercial_train": 22,
+    "noncommercial_val": 3,
+    "permissive_train": 4799,
+    "permissive_val": 519
+  },
+  "total_public_rows": 5343
+}

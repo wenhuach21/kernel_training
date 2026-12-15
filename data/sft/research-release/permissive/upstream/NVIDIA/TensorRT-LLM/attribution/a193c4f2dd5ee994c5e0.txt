@@ -1,0 +1,59 @@
+/*
+ * Copyright (c) 2026, NVIDIA CORPORATION. All rights reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// Persistent attention-residual kernel WITH the fused epilogue, ported from the
+// vLLM copy of this same kernel (vllm/csrc/libtorch_stable/kimi_k3/
+// attn_res_kernel.cu, also NVIDIA-copyright). Both descend from one source:
+// the constants here (K_TILE, BLK, CHUNK_DEPTH, CONSUMER_GROUPS) and the
+// launcher's `grid = RELEASE_TMEM ? num_sm * 2 : num_sm` are identical to
+// attnResFwd.cu's attn_res_fwd_online_v2_kernel. What that copy grew and ours
+// did not is the epilogue: HAS_DELTA folds the residual add in, and
+// HAS_OUTPUT_NORM folds the trailing RMSNorm in.
+//
+// Why this is worth trying even though a July 2026 GB300 experiment measured a
+// persistent-grid epilogue as 41-108% SLOWER at T=8192 (run record
+// kimi_k3_attn_res_fusion_kernel_opt/20260730_185026): that experiment's
+// epilogue cost ~150 us against a ~36 us standalone RMSNorm, i.e. ~3.9 us of
+// added time per token per CTA, which a barrier plus a shuffle tree cannot
+// account for -- it must have re-walked H. This version does not: the sum of
+// squares is accumulated in the output pass that already exists, acc32 never
+// leaves registers, and the only added synchronization is one
+// CONSUMER_THREADS-wide named barrier per token. That is a different cost
+// structure, so the old measurement does not settle it.
+//
+// One divergence is a bug fix rather than an adaptation, and it is the reason
+// this kernel was unusable before: the source copy triggers the programmatic
+// launch completion before barriering, so in a warp-specialized kernel the
+// producer warp releases the dependent grid while the consumer warps are still
+// storing the output. That is latent upstream, where nothing downstream is
+// launched with the attribute, and fatal here, where PDL is on stack-wide by
+// default. See the barrier near the end of the kernel.
+//
+// Deliberately a separate translation unit rather than an edit to
+// attnResFwd.cu: everything below sits in an anonymous namespace, so the
+// duplicate sm100::fwd_prod_v2 names have internal linkage and do not collide
+// with the unfused copy. Keeping both lets one A/B the other on identical
+// inputs. If this wins, the follow-up is to merge them, not to keep two.
+//
+// The __global__ is renamed attn_res_fwd_persistent_fused_kernel rather than
+// keeping the source's attn_res_fwd_online_v2_kernel. Internal linkage settles
+// the linker but not the profiler: nsys keys on the demangled short name, so
+// two same-named kernels in one process collapse into one row and an A/B
+// against attnResFwd.cu cannot tell which copy ran. That cost a full
+// misattribution pass on the 20260902-094152 GB300 traces -- baseline and
+// candidate both showed "attn_res_fwd_online_v2_kernel" and the only thing
+// separating them was the launch grid, which is 152 for both whenever
+// RELEASE_TMEM is false. Distinct names, so the trace answers it directly.

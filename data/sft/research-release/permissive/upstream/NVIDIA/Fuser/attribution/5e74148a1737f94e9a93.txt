@@ -1,0 +1,11 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2023-present NVIDIA CORPORATION & AFFILIATES.
+ * All rights reserved.
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+// All inclusive reduction with option to re-broadcast. This reduction class
+// does not use predication of parallelization in the read or write predicates.
+// Instead there are 3 states each dimension of parallelization can have,
+// described above. Predication, indexing, and reduction will be done based on
+// this information.

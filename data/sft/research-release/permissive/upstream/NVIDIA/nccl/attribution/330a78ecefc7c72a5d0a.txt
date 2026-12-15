@@ -1,0 +1,5 @@
+// kUnifiedView=false: outer tensor loop + inner slot loop.
+                // gslot is a running counter across tensors (slot_idx_global),
+                // consistent across all subgroups of this SM (same tensor
+                // order, same per-tensor slot counts derived from prefix_f4
+                // and this SM's f4 slice).

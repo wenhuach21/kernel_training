@@ -1,0 +1,5 @@
+// Adapted from https://github.com/NVIDIA/TransformerEngine
+// License - Apache-2.0
+// https://github.com/NVIDIA/TransformerEngine/blob/main/LICENSE
+// * Copyright (c) 2022-2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// Portions (c) Meta Platforms, Inc. and affiliates.

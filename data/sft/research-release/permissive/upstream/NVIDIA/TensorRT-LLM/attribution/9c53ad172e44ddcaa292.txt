@@ -1,0 +1,23 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// Pass 1 of the MTP layer runs its MoE, head norm and draft head at each sampled sequence's last
+// accepted row only (the other rows' outputs feed nothing: the attention above already wrote every
+// row's MTP KV): sequence s's last accepted row t (counted as mtp_accept does, from the same
+// inputs) is copied from rows t of x / h (the MoE input and the residual; xq / xs: the FP8 input,
+// optional) to rows s of xp / hp (xqp / xsp); slotp (optional): its state slot (attention DP: the
+// MoE exchange skips the dummy slot's rows).

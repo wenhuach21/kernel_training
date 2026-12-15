@@ -1,0 +1,29 @@
+/*************************************************************************
+ * Copyright (c) 2022-2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ *
+ * See LICENSE for license information.
+ ************************************************************************/
+
+// 1 SM, 1 CTA. Each thread i in [0, RANKS) ATOMIC_UCINCs peer i's flag,
+// then thread 0 polls own flag until peers' atomics arrived. Has timeout.
+//
+// reduce_id is derived from the device-resident UBX_FLAG_PUSH3_ID slot
+// (NOT passed from host). This keeps id and BAR state in lockstep across
+// CUDA graph replays: each replay re-runs the kernel, which reads the
+// current id from vidmem, increments, and uses that for `expected`. The
+// BAR flag grows by RANKS per call, so `expected = new_id * RANKS` always
+// matches the cumulative state. A host-passed id would be baked into the
+// captured kernel arg and stay frozen at capture-time value while the BAR
+// kept advancing → spin condition already true → instant pass → race.
+
+// Phase 2 kernel: pick variant based on total tensor size. Default
+  // cutoff 2 MiB; overridable via UBX_LAMPORT_POISON_FIRST_CUTOFF
+  // (interpreted as bytes of the total tensor = bytes_per_rank * ranks).
+  // Below cutoff: bulk-poison-then-poll (avoids the per-iteration side
+  // store in the poll loop). At/above cutoff: per-line interleaved.
+  //
+  // Sweep results (bf16, ranks->crossover): 4 ranks crosses between
+  // 512K and 1M; 32 ranks crosses between 1M and 2M. 2 MiB is the
+  // safe default that wins at 32 ranks and is within noise at 4 ranks
+  // for sizes 1-2M (where both variants are <5% apart). Hang-tests
+  // 165520 / 165521 / 165523 / 165524.

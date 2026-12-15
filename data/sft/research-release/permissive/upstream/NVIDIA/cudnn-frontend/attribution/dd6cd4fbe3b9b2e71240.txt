@@ -1,0 +1,8 @@
+/*
+ * Copyright 2026 Cursor Research
+ * Copyright (c) 2026 by FlashInfer team.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Derived from the Apache-2.0 Mixture of Kittens BF16 training kernels.
+ * Modified: generated CUDA implementation and standalone TVM-FFI bindings.
+ */

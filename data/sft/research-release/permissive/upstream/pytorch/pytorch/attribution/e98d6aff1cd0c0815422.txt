@@ -1,0 +1,67 @@
+// f: the number of elements in the first row of the trapezoid.
+// x: the index of the target coordinates ordered by row and then column.
+//
+// View the tril as a top trapezoid stacked on a bottom rectangle. Assume x
+// corresponds to the coordinate (row, col) in the trapezoid, where the row and
+// the col both start from 0, then we have:
+//
+//                   (f + f + row - 1) * row / 2 <= x                       [1]
+//                 (f + f + row) * (row + 1) / 2  > x                       [2]
+//
+// Therefore, row is the maximum integer satisfying the following inequality:
+//
+//                       (row + 2f - 1)row <= 2x
+//                  row^2 + (2f-1)row - 2x <= 0.                            [3]
+//
+// Based on inequality [3], we have the following coefficients for formula of
+// root:
+//                               a = 1
+//                               b = 2f - 1
+//                               c = -2x
+// There are two roots, and we should use the largest integer that does not
+// exceed the root on the right. Intuitively, it is because:
+//  i)  the valid solution range of row is between two roots, as it is <= 0;
+//  ii) as we count in more rows, the total # of elements should always
+//      increase, hence so does the left-hand side row^2 + (2f-1)row - 2x.
+//      Therefore, the valid range of row lies in between the nadir point and
+//      the larger root on the right.
+// Full proof can be derived from inequality [2]. So, we calculate the result
+// coordinate as:
+//
+//                   row = floor((-b + sqrt(b^2 - 4c)) / 2)
+//                   col = x - (f + f + row - 1) * row / 2
+
+// f: the number of elements in the first row of the bottom trapezoid.
+// x: the index of the target coordinates ordered by row and then column.
+//
+// View the triu as a top rectangle stacked on a bottom trapezoid, where the
+// trapezoid is upside down. Assume x corresponds to the coordinate (row, col)
+// in the bottom trapezoid, where the row and the col start from 0, then we
+// have:
+//
+//                   (f + f - row + 1) * row / 2 <= x                       [1]
+//                 (f + f - row) * (row + 1) / 2  > x                       [2]
+//
+// Therefore, row is the maximum integer satisfying the following inequality:
+//
+//                       (-row + 2f + 1)row <= 2x
+//                   row^2 - (2f+1)row + 2x >= 0.                           [3]
+//
+// Based on inequality [3], we have the following coefficients for formula of
+// root:
+//                               a = 1
+//                               b = -1 - 2f
+//                               c = 2x
+// There are two roots, and we should use the largest integer that does not
+// exceed the root on the left. Intuitively, it is because:
+//  i)  the valid solution range of row is outside of the two roots, as it is <
+//      > 0;
+//  ii) as we count in more rows, the total # of elements should always
+//      increase, hence so does the left-hand side row^2 - (2f+1)row + 2x.
+//      Therefore, the valid range of row lies to the left of the smaller root
+//      on the left.
+// Full proof can be derived from inequality [2]. So, we calculate the result
+// coordinate as:
+//
+//                   row = floor((-b - sqrt(b^2 - 4c)) / 2)
+//                   col = x - (f + f - row + 1) * row / 2

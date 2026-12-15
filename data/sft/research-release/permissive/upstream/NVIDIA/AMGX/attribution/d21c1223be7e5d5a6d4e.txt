@@ -1,0 +1,5 @@
+// SPDX-FileCopyrightText: 2011 - 2025 NVIDIA CORPORATION. All Rights Reserved.
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+// then it is copied from 1D array to the 2D array (called arrays)

@@ -1,0 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+ * All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+// Runtime-M/K small-M launch. Only the tiling stays in the type; the shape and
+// everything derived from it are arguments, so one instantiation per tiling
+// serves every shape whose K divides the warp split.

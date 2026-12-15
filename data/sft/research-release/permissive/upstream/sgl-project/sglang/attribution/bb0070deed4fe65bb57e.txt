@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+
+/**
+ * \brief Validate the operands shared by both matvec entry points.
+ *
+ * The check order is deliberate: `input_size` is the value every later
+ * computation is derived from, so its divisibility is reported before the
+ * role-byte arithmetic that a bad `input_size` would also make wrong.
+ *
+ * \return The record count, per-slot cache width, dtype, device, and which of
+ *         the two supported element types was passed.
+ */

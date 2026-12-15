@@ -1,0 +1,30 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// `Exact` is set by the host when bytesPerPage is a whole number of tiles AND every tile
+        // in the grid maps to a live page, so no element can fall out of range. Specialising at
+        // launch time (rather than branching per tile) lets the compiler drop the predicates and
+        // the `active[]` liveness entirely.
+        // Addresses are formed unconditionally, so `src` is always a real address derived from a
+        // live page base -- never null. cp.async is issued for out-of-range elements with srcSize
+        // 0, and while that reads nothing, the ISA does not promise the address operand itself is
+        // ignored. The out-of-range address stays within (or just past) the page whose base is
+        // cached, which is mapped either way.
+        //
+        // Live tiles always have a page base: tile < totalTiles == numPairs * tilesPerPage implies
+        // page < numPairs, so pageBasesFor cannot have nulled the cursor. Debug-only assert, to
+        // keep the release path free of the test.

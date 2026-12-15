@@ -1,0 +1,5 @@
+/// Top-k(2048) + page transform for the gfx950 DSA indexer, adapted from aiter's
+/// coop_topk.cuh (MIT).  aiter runs one block per row; this splits a row across
+/// G blocks that agree without communicating, via paged_mqa_logits.cuh's
+/// histogram.  Also exports hist_stride: the ghist row stride is a compile-time
+/// property of this kernel and the workspace must be sized on it.

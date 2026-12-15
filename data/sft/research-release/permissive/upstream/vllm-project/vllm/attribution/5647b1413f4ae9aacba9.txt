@@ -1,0 +1,4 @@
+// Populate the token_mask based on the token-LoRA mapping
+
+// taken from
+// https://github.com/sgl-project/sglang/blob/8b5f83ed3b7d2a49ad5c5cd5aa61c5d502f47dbc

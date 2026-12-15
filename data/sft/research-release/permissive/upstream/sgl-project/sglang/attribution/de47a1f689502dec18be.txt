@@ -1,0 +1,38 @@
+// Portions adapted from https://github.com/moonmath-ai/amd-kernels (MIT License).
+//
+// Copyright (c) 2026 The MoonMath.ai
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+/// Kimi-K3 routed-expert grouped GEMMs for gfx950: MXFP8 activations x MXFP4 weights (A8W4) on the
+/// scaled MFMA (v_mfma_scale_f32_16x16x128_f8f6f4), reading AITER's preshuffled K3 weights in place.
+///
+/// Structure ported from moonmath-ai/amd-kernels csrc/gfx942/mxfp4_moe_{gateup,down}.hip (MIT):
+/// weights stream from global straight into MFMA operand registers and never touch LDS; in gate/up
+/// every steady-state load is inline asm and every vmcnt wait is a literal placed by hand.
+///
+///   gateup: inter[p] = MXFP8(SiTUv2(x[tok(p)] @ Wg[e]^T, x[tok(p)] @ Wu[e]^T))   p = sorted row
+///   down:   y[p] = bf16(inter[p] @ W2[e]^T), y as [N / 512][sorted rows][512]
+///   reduce: out[tok] = bf16(sum_slot w[tok][slot] * y[pos[tok * topk + slot]])   (fp32 sum)
+///
+/// Operand layouts of the 16x16x128 scaled MFMA, as used by AITER's FlyDSL A8W4 MoE:
+///   weights (A, fp4): lane l holds row l%16, k 32*(l/16) .. +31, 16 contiguous bytes
+///   activations (B, fp8): lane l holds column l%16, k 16*(l/16) .. +15 and 64 + 16*(l/16) .. +15
+///   scales: lane l supplies the E8M0 of its row/column and K block l/16; opsel picks the byte
+///   result: lane l holds C[4*(l/16) + v][l%16], v = 0..3 -> 4 consecutive weight rows of one token

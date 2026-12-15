@@ -1,0 +1,14 @@
+// Route pick, derived from the launch geometry like the piece budget above: the
+// seq0 pair (tail-free builders, then one chain per (sequence, head) walking
+// that whole sequence) vs the fused grid. Each wall is max(throughput term, SM
+// critical path): the fused grid's chains trail its builders inside one grid,
+// so their step time joins its throughput term and only its longest piece's
+// chain is exposed, while seq0's chain is a second launch whose depth is the
+// LONGEST SEQUENCE. seq0 therefore wins on many-sequence and high-H shapes and
+// loses on long single sequences (measured +50% at 8k-H12), which is what this
+// reproduces. The margin is the model's own residual at the crossover: on the
+// one shape that was ever near it (4 seqs 8192/8192/4096/4096, H12) the model
+// priced seq0 at -2.7% against a measured -1.5%, so a flip must be modelled at
+// >=2.5% to cover that 1.2-point optimism. Every other battery shape clears the
+// guard by >=21 points either way. A single piece has no composition to skip,
+// so it stays fused too.

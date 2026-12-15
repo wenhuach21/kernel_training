@@ -1,0 +1,18 @@
+{
+  "NVIDIA/FasterTransformer": {
+    "notice_needs_review": 2,
+    "published_train": 26,
+    "published_val": 3,
+    "unconfirmed_adaptation": 17
+  },
+  "NVlabs/tiny-cuda-nn": {
+    "published_train": 79,
+    "published_val": 13,
+    "unconfirmed_adaptation": 3
+  },
+  "flashinfer-ai/flashinfer": {
+    "published_train": 24,
+    "published_val": 5,
+    "unconfirmed_adaptation": 8
+  }
+}

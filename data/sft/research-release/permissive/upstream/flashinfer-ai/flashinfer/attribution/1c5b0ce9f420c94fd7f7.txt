@@ -1,0 +1,57 @@
+/*
+ * Copyright (c) 2026 by FlashInfer team.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// Custom all-reduce for intra-node PCIe machines without NVLink.
+//
+// Every peer transfer on such a machine crosses the CPU root complex, where
+// all-to-all writes collapse to a fraction of what the same kernel achieves
+// when each rank writes to a single destination. The kernels here therefore
+// stage their pushes so that at any instant each rank has exactly one outbound
+// and one inbound stream, and the 8-rank path keeps a 4+4 island decomposition
+// so the scarce cross-socket links carry the minimum traffic. See the PR
+// description for the bandwidth measurements this is derived from; they are a
+// property of the machine, not of the code.
+//
+// All state lives in a caller-owned workspace shared over CUDA IPC; see
+// compute_workspace_layout() for the byte layout and make_peer_views() for the
+// per-region pointers. The caller owns the allocation because tearing it down
+// needs a collective barrier between "every rank unmaps its peers" and "every
+// rank frees its own slab", which a destructor cannot express.
+
+  // Half-size of the epoch double buffer, in packs. Derived from max_numel,
+  // NOT from this call's num_packs: the two epoch halves must sit at fixed
+  // addresses. If they moved with the payload, a rank that finished a large
+  // collective and flipped its epoch would start writing a small one inside
+  // the region a lagging peer is still draining -- corrupting it, or having
+  // the peer's reset wipe the just-published data so the poll never ends.
+  // Every other v2 kernel already derives its stage offset this way.
+
+// Byte layout of one rank's workspace slab.
+//
+//   [ epoch slots | barrier phase slots | barrier flags
+//     | block-scratch epoch + arrival | pack scratch | block scratch
+//     | ce flags | ce counters | ce scratch ]
+//
+// The copy-engine block is strictly at the tail so every offset make_peer_views
+// hands out for signal/pack/block is byte-identical with and without it, and a
+// tune cache measured before it stays valid.
+//
+// Both scratch regions are sized for world_size ranks x a double-buffered
+// epoch, so a rank may start collective N+1 before its peer has drained N.
+// The epoch halves sit at fixed offsets derived from max_numel rather than
+// from the current payload: if they moved with the payload, a rank that
+// finished a large collective and flipped its epoch would start writing a
+// small one inside the region a lagging peer is still draining.

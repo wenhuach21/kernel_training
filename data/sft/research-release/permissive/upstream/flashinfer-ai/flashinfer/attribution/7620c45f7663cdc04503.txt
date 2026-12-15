@@ -1,0 +1,24 @@
+/*
+ * Copyright 2025-2026 NVIDIA
+ * Copyright 2023-2026 FlashInfer community (https://flashinfer.ai/)
+ * Copyright (c) 2026 by FlashInfer team.
+ * Modifications Copyright (c) 2026 by the pcie_collectives contributors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * The system-scope release/acquire primitives follow FlashInfer's Apache-2.0
+ * pcie_ipc_all_reduce implementation. The device-selected double-buffer slot
+ * protocol is derived from b12x's Apache-2.0 PCIe two-shot implementation:
+ *   https://github.com/flashinfer-ai/flashinfer/pull/4393
+ *   https://github.com/local-inference-lab/b12x
+ */

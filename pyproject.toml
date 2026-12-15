@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kernel-training"
+version = "1.0.0"
+description = "Experimental SFT and reinforcement learning tools for CUDA kernels"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[project.optional-dependencies]
+train = ["torch>=2.6", "transformers>=4.51", "accelerate", "peft", "ninja"]
+
+[project.scripts]
+kernel-training-rl = "kernel_training.rl.run_rl:main"
+kernel-training-reward = "kernel_training.eval.parity_reward:main"
+
+[tool.setuptools]
+packages = ["kernel_training", "kernel_training.eval", "kernel_training.rl"]

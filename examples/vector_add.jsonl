@@ -1,0 +1,1 @@
+{"name":"example_vector_add","level":1,"code":"import torch\nfrom torch import nn\n\n\nclass Model(nn.Module):\n    def forward(self, x, y):\n        return x + y\n\n\ndef get_inputs():\n    x = torch.linspace(-3.0, 4.0, 257, dtype=torch.float32)\n    y = torch.linspace(1.0, -7.0, 257, dtype=torch.float32)\n    return [x, y]\n\n\ndef get_init_inputs():\n    return []\n"}

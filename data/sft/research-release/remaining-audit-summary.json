@@ -1,0 +1,162 @@
+{
+  "by_repo": {
+    "Dao-AILab/causal-conv1d": {
+      "held_untraced_answer_adaptation": 1
+    },
+    "Dao-AILab/flash-attention": {
+      "held_untraced_answer_adaptation": 1
+    },
+    "NVIDIA/AMGX": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 28,
+      "published": 7
+    },
+    "NVIDIA/DeepLearningExamples": {
+      "held_unresolved_file_license_or_attribution": 41,
+      "held_untraced_answer_adaptation": 5
+    },
+    "NVIDIA/FasterTransformer": {
+      "held_unresolved_file_license_or_attribution": 3,
+      "held_untraced_answer_adaptation": 72
+    },
+    "NVIDIA/Fuser": {
+      "held_unresolved_file_license_or_attribution": 2,
+      "held_untraced_answer_adaptation": 10
+    },
+    "NVIDIA/MatX": {
+      "held_unresolved_file_license_or_attribution": 7
+    },
+    "NVIDIA/Megatron-LM": {
+      "held_untraced_answer_adaptation": 1
+    },
+    "NVIDIA/Model-Optimizer": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 1
+    },
+    "NVIDIA/TensorRT": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 12
+    },
+    "NVIDIA/TensorRT-LLM": {
+      "held_unresolved_file_license_or_attribution": 46,
+      "held_untraced_answer_adaptation": 53,
+      "published": 27
+    },
+    "NVIDIA/TransformerEngine": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 10,
+      "published": 6
+    },
+    "NVIDIA/apex": {
+      "held_unresolved_file_license_or_attribution": 6,
+      "held_untraced_answer_adaptation": 11
+    },
+    "NVIDIA/cccl": {
+      "held_unresolved_file_license_or_attribution": 1
+    },
+    "NVIDIA/cuda-samples": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 35
+    },
+    "NVIDIA/cudnn-frontend": {
+      "held_unresolved_file_license_or_attribution": 2,
+      "held_untraced_answer_adaptation": 1
+    },
+    "NVIDIA/cutlass": {
+      "held_unresolved_file_license_or_attribution": 10,
+      "held_untraced_answer_adaptation": 3
+    },
+    "NVIDIA/nccl": {
+      "held_unresolved_file_license_or_attribution": 3,
+      "held_untraced_answer_adaptation": 4,
+      "published": 16
+    },
+    "NVlabs/instant-ngp": {
+      "held_unresolved_file_license_or_attribution": 7,
+      "held_untraced_answer_adaptation": 2
+    },
+    "NVlabs/tiny-cuda-nn": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 3
+    },
+    "bitsandbytes-foundation/bitsandbytes": {
+      "held_untraced_answer_adaptation": 1
+    },
+    "bytedance/flux": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 8
+    },
+    "cupy/cupy": {
+      "held_unresolved_file_license_or_attribution": 8,
+      "held_untraced_answer_adaptation": 1
+    },
+    "deepseek-ai/DeepEP": {
+      "held_untraced_answer_adaptation": 15
+    },
+    "deepspeedai/DeepSpeed": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 8
+    },
+    "dmlc/dgl": {
+      "held_untraced_answer_adaptation": 9
+    },
+    "dmlc/xgboost": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 1
+    },
+    "facebookresearch/faiss": {
+      "held_untraced_answer_adaptation": 2
+    },
+    "flashinfer-ai/flashinfer": {
+      "held_unresolved_file_license_or_attribution": 44,
+      "held_untraced_answer_adaptation": 92,
+      "published": 39
+    },
+    "ggml-org/llama.cpp": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 8,
+      "published": 4
+    },
+    "kvcache-ai/ktransformers": {
+      "held_unresolved_file_license_or_attribution": 20
+    },
+    "openai/blocksparse": {
+      "held_untraced_answer_adaptation": 31
+    },
+    "openppl-public/ppl.kernel.cuda": {
+      "held_untraced_answer_adaptation": 91
+    },
+    "pytorch/ao": {
+      "held_unresolved_file_license_or_attribution": 12,
+      "held_untraced_answer_adaptation": 1
+    },
+    "pytorch/pytorch": {
+      "held_unresolved_file_license_or_attribution": 8,
+      "held_untraced_answer_adaptation": 47,
+      "published": 4
+    },
+    "rapidsai/raft": {
+      "held_unresolved_file_license_or_attribution": 1,
+      "held_untraced_answer_adaptation": 2
+    },
+    "sgl-project/sglang": {
+      "held_unresolved_file_license_or_attribution": 120,
+      "held_untraced_answer_adaptation": 87
+    },
+    "tile-ai/tilelang": {
+      "held_unresolved_file_license_or_attribution": 37,
+      "held_untraced_answer_adaptation": 2
+    },
+    "vllm-project/vllm": {
+      "held_unresolved_file_license_or_attribution": 72,
+      "held_untraced_answer_adaptation": 53
+    }
+  },
+  "decisions": {
+    "held_unresolved_file_license_or_attribution": 460,
+    "held_untraced_answer_adaptation": 712,
+    "published": 103
+  },
+  "pinned_source_files": 474,
+  "reviewed_rows": 1275
+}

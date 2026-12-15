@@ -24,7 +24,7 @@ python -m kernel_training.rl.run_rl --model YOUR_CHAT_MODEL --train-data example
 
 ## Datasets and experiments
 
-- [CUDA kernel SFT research release](data/sft/research-release/README.md): 4,070 samples with pinned upstream sources and bundled license notices, including 16 samples restricted to noncommercial research or evaluation.
+- [CUDA kernel SFT research release](data/sft/research-release/README.md): 4,173 samples with pinned upstream sources and bundled license notices, including 16 samples restricted to noncommercial research or evaluation.
 - [WeNet kernel SFT subset](data/sft/wenet/README.md): 12 training rows and one validation row with pinned source and upstream attribution.
 - [SFT answer-format experiment](data/experiments/sft_format/README.md): aggregate KernelBench results for kernel-only, runnable-program, and mixed formats.
 

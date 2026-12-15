@@ -1,0 +1,74 @@
+/*
+ * Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// ============================================================================
+// Compressor Kernels — DeepSeek-V4 KV Cache Compression
+// ============================================================================
+//
+// This file implements CUDA kernels for KV cache compression in the DeepSeek-V4
+// sparse attention system. The compressor reduces sequences of input tokens
+// into fewer compressed tokens via learned weighted averaging (online softmax),
+// then post-processes and scatters results into a paged KV cache.
+//
+// Three kernels are provided:
+//
+//   1. pagedKvCompressKernel  — Decode path (single/few new tokens per batch).
+//      Loads prior compressor state from paged memory, performs online softmax
+//      with the new token(s), writes updated state back, and emits a compressed
+//      output token when compress_ratio tokens have been accumulated.
+//
+//   2. prefillReductionKernel — Prefill path (many tokens per batch).
+//      Processes full chunks of compress_ratio tokens in one shot via online
+//      softmax reduction over the input sequence. Also saves compressor state
+//      for any remainder tokens that don't form a complete chunk.
+//
+//   3. postProcessScatterKernel — Fused post-processing + paged cache write.
+//      Takes compressed output tokens and applies: RMSNorm → RoPE → Hadamard
+//      transform → optional V4-Pro QDQ → scatter to paged KV cache. Supports
+//      default, FP8, and V4-Pro MXFP8/MXFP4 QDQ cache modes.
+//      Keeps all intermediate values in float32 registers to avoid extra DRAM
+//      round-trips.
+//
+// Vectorization strategy:
+//   All kernels use 128-bit vectorized loads/stores (float4 / 8×bf16).
+//   VEC = number of elements per thread, chosen so that NTHRD = HEAD_DIM/VEC >= 32.
+//   For HEAD_DIM=128, bf16: VEC=4, NTHRD=32.  For HEAD_DIM=512, bf16: VEC=8, NTHRD=64.
+//
+// Overlap mode (compress_ratio=4):
+//   When enabled, state_dim = 2*head_dim and the compressor uses overlapping
+//   windows: each compressed output is derived from both the previous and current
+//   chunk of compress_ratio tokens (previous chunk → first head_dim features,
+//   current chunk → second head_dim features). This doubles the state stored
+//   per position but improves compression quality.
+//
+// Template parameters:
+//   HEAD_DIM            — Head dimension (128 or 512)
+//   KV_SCORE_ELEM_BYTES — kv_score element size (2=bf16, 4=fp32)
+//   STATE_ELEM_BYTES    — compressor state element size (2=bf16, 4=fp32)
+//   SCALE_TYPE          — Output cache scale/dtype for postProcessScatterKernel
+// ============================================================================
+
+// ============================================================================
+// Decode Launch Wrapper
+//
+// Dispatches to the correct template instantiation based on head_dim, elem_bytes,
+// and compress_ratio. next_n is a positive runtime kernel parameter.
+// Grid is 3D: (batch_size, head_blocks, chunk_workers).
+// CR=4 uses one chunk worker. CR=128 scales chunk_workers with next_n, and each
+// worker grid-strides over its owned 128-token chunks.
+// For HD=512 bf16: CR=4 uses head_blocks=2 and CR=128 uses head_blocks=4;
+// for HD=128 bf16: head_blocks=1.
+// ============================================================================

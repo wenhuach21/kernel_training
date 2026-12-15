@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: 2011 - 2025 NVIDIA CORPORATION. All Rights Reserved.
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+    // This function initializes the manager of matrix P based on value of num_owned_coarse_pts
+    // The following member of the manager are initialized:
+    // global_id, num_partitions, comms (copied from manager of matrix A)
+    // part_offsets_h, part_offsets, base_index, index_range, num_rows_global, halo_offsets[0] (those are initialized based on value of num_owned_coarse_pts of all partitions in communicator)
+
+    // This function finds the number of neighbors of P
+    // fills halo_offsets, local_to_global_map, B2L_maps based on global col indices of matrix P

@@ -1,0 +1,12 @@
+/*************************************************************************
+* Copyright (c) 2022-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+*
+* See LICENSE for license information.
+************************************************************************/
+
+  // Configure scale mode based on dtype
+
+  // D is a discrete list here, so derive the heuristic dims from the grouped inputs instead.
+  // avg m (rows of D in column-major) is derived from A and avg n (cols of D) from B. The
+  // reduction dim K is A's last dim when transa, otherwise its first dim (cuBLAS views operands
+  // transposed) -- matching nvte_grouped_gemm / _with_discrete_inputA.

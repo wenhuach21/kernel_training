@@ -1,0 +1,2 @@
+  // number of relevant elements remaining. We put data on dataSmem once dataSizeRemaining <= dataSmemCap.
+  // The counts it is derived from are block-uniform, so every thread keeps its own copy in a register.

@@ -1,0 +1,46 @@
+/*
+ * Copyright (c) 2023 by FlashInfer team.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*!
+ * \brief Load NVFP4 KV scale-factors for one CTA tile into shared memory.
+ *
+ * Uses a fixed thread mapping independent of KV swizzle mode: each thread
+ * (thread_id = warp_idx * 32 + lane_idx) issues a 32-bit LDGSTS to load 4 consecutive
+ * SF bytes per iteration, advancing by NUM_WARPS * 128 bytes across iterations.
+ * The SF smem layout is a plain flat byte array — no swizzle.
+ *
+ * SF strides are passed explicitly by the caller instead of being derived from KV data strides.
+ * This lets runtimes pass scale-factor tensors from interleaved or separately allocated KV pools.
+ * No-op when KTraits::DTypeKV is not FP4.
+ *
+ * \tparam produce_v  true → fill v_sf_smem, false → fill k_sf_smem.
+ * \tparam KTraits    Kernel traits type.
+ * \tparam IdType     Page index type (deduced from indices).
+ * \param smem_storage        Shared storage holding k_sf_smem / v_sf_smem.
+ * \param sf_ptr              Base pointer to the flat uint8_t SF array (K or V).
+ * \param packed_page_iter_base  Packed page-iter for the start of this CTA tile.
+ * \param packed_kv_bound     Upper bound for valid packed page-iters (last_indptr * page_size).
+ * \param kv_head_idx         KV head index.
+ * \param sf_stride_page      Byte stride per page in the scale tensor.
+ * \param sf_stride_h         Byte stride per head in the scale tensor.
+ * \param sf_stride_n         Byte stride per token in the scale tensor.
+ * \param page_size           Page size (fast divisor).
+ * \param indices             Page index array.
+ * \param kv_idx_base         First KV row index for this tile within the chunk.
+ * \param kv_len              Chunk size; rows at or beyond this are not loaded.
+ * \param warp_idx            Global warp index within the CTA.
+ * \param lane_idx            Lane index within the warp.
+ */

@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+// The selector when list A's histogram puts the row's need0-th key in a bin [a, b] of at most kSelWin keys
+// (count(> b) = cb, count(>= a) = ca; list A's nc (key, position) pairs at shared address a0, copied from list, or with
+// fromList read from list by the pass itself, the next four pairs per lane in flight while it handles four): one
+// pass, four pairs per lane at a time, writes the positions of the keys > b (the row's cb surest) straight into the
+// row's output out (and out2 unless null: the exchange row, or the top-k buffer and the arena), slots from one
+// warp-aggregated shared counter per four pairs (keys > b | the bin's << 16), and gathers the bin's keys; a pair the
+// copy read before it landed (key 0) is polled from list. Warp 0 then ranks the bin (larger key first, then the
+// earlier entry) and writes the need0 - cb largest after them, while the other warps clear list for the next leader
+// launch (every slot has landed). No search, no packing. (Staging the row in shared memory for 16-byte stores at the
+// end was 4.2 us slower per slice, mk-v125a: the attention then waits for the whole row.)

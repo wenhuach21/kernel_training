@@ -1,0 +1,35 @@
+{
+  "cpp/tensorrt_llm/kernels/csa2SparseDecode/csa2SparseDecodeKernel.cuh": {
+    "repo": "NVIDIA/TensorRT-LLM",
+    "results": {
+      "published_train": 10,
+      "withheld": 2
+    },
+    "revision": "c340163223e85da76366e6d5ce5fc753b0a4a01b"
+  },
+  "cpp/tensorrt_llm/kernels/minimaxM3/attnC1.cu": {
+    "repo": "NVIDIA/TensorRT-LLM",
+    "results": {
+      "published_train": 27,
+      "published_val": 7,
+      "withheld": 1
+    },
+    "revision": "c340163223e85da76366e6d5ce5fc753b0a4a01b"
+  },
+  "csrc/msa_decode_nvfp4_specialized.cu": {
+    "repo": "flashinfer-ai/flashinfer",
+    "results": {
+      "published_train": 27,
+      "published_val": 2
+    },
+    "revision": "26075a1331ff91530706567b59389c23cc143648"
+  },
+  "csrc/msa_prefill_nvfp4_specialized.cu": {
+    "repo": "flashinfer-ai/flashinfer",
+    "results": {
+      "published_train": 14,
+      "published_val": 2
+    },
+    "revision": "26075a1331ff91530706567b59389c23cc143648"
+  }
+}

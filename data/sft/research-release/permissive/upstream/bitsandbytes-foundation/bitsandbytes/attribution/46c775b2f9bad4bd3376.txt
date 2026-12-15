@@ -1,0 +1,3 @@
+/// @brief Host launcher for the SIMT 4-bit GEMM kernel. Selects M_BLOCK at compile
+///        time based on M (exact for M=1..8, clamped to 8 above).
+/// @tparam T Input/output dtype (`bnb_bfloat16`, `half`, or `float`)

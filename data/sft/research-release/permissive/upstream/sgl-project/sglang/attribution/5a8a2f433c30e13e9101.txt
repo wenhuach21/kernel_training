@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Small-batch routed MoE GEMM for Hopper on Marlin-repacked NVFP4 / MXFP8 expert
+// weights, reading the Marlin layout directly. A lane's 4-byte word of a Marlin
+// 16 (k) x 64 (n) tile holds exactly an mma.m16n8k16 A fragment of the transposed
+// tile (16 n rows x 16 k), so the weights are the A operand and 8 routed rows
+// per MMA are the B operand. The K splits of an n tile form a cluster and are
+// summed in split order through distributed shared memory.

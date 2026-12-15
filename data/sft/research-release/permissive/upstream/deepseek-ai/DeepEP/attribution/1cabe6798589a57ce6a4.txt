@@ -1,0 +1,1 @@
+// Determine the vector type for combine loads/stores based on arch and hidden size alignment

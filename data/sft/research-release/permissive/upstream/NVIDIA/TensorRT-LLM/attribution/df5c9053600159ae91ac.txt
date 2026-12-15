@@ -1,0 +1,52 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// FSEL top-16 block select for MiniMax-M3 decode: page_topk_nt512r4.cu (low-latency reference,
+// md5 c0fbfd7d, topk.page-top16-nt512r4, the fsel_kernel<512, 4, false, 4> his TP4 trace runs) ported as is. The body
+// is his file verbatim except the lines marked PORT:
+//   1. the score row is read at a block stride (our scorer writes [num_kv_heads, num_blocks, total_q], block-major);
+//   2. the local window is placed from the unclamped valid count (the M3 select contract, as m3_select_long);
+//   3. kMaxCap 8192 -> 9216 (m3_select_long's MAX_BLOCKS: 1M tokens + draft rows at 128 tokens per block);
+//   4. a trigger phase (0 = his release right after the wait; 1 = after the row's keys are in registers; 2 = at exit);
+//   5. no torch binding (csrc/m31/fselTopkOp.cpp), namespaces, and the invokeFselTopk entry;
+//   6. the table stores follow the grid wait (his forced / short-row ids were stored before it). Our index scorer
+//      releases this grid before its own wait, so a pre-wait store could land while older kernels still run; the
+//      loads (n_valid: final before the step's first layer; the static block table) stay before the wait.
+// PORT 7: the per-thread include masks are 32-bit (incm / lm / km: bit j of key j), so a body takes at most 32
+//   keys per thread. Raising the cap to 9216 (3) gave the 256-thread instance's above-4096 body 36 keys (bits 32..35:
+//   shifts past the mask width, undefined; rows went unwritten in the 2.7 pre-check UT, variant 5 only). That body is
+//   capped back at his 32 keys (8192 pages at 256 threads, his original instance), the launcher runs a variant-5 call
+//   over more than 8192 blocks on the 512-thread instance (18 keys, unchanged), and fsel_body asserts KPT <= 32.
+// PORT(i8 MS4) 8: rows above 4096 blocks may run over a 4-CTA cluster (variant 7; his page_topk_nt512r4_ms.cu FSEL_MS
+// 2,
+//   reference r8.4, lines 24-36): each CTA of the row's cluster ranks one quarter of the row (the NT-512 body, at most
+//   2304 blocks, 5 keys per thread), writes its top-`need` as (key << 32 | ~block, block id) slots into the leader's
+//   shared memory over DSMEM, and after one cluster barrier the leader ranks the 4 x 16 candidates by (key desc, block
+//   asc) and stores the table. Exact: the row's top-`need` lies in the union of the chunks' top-`need` sets, and the
+//   merge uses the same packed order as the one-CTA rank. Ported with the lines above: the block-stride score reads
+//   (1), the unclamped local window (2), the post-wait forced stores (6) and the trigger phases (4); rows of at most
+//   4096 blocks run the one-CTA path in the cluster's first CTA (the others exit at entry), so their table and their
+//   code are those of variant 6. His ticket mode (FSEL_MS 1, global slots) is not ported.
+// His header follows.
+//
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+// page_topk_nt512.cu with the certified pool ranked by 4 threads per entry (16 compares each) instead of one warp's
+// 32 / 64 serial compares, and the 512-thread body only above 4096 pages; topk.page-top16-nt512r4. Same table.
+// Exact indexer top-16 page selector for sparse-attention decode, one CTA per (token, head) row: witness-bound
+// pool, exact rank (key desc, page asc), forced pages always selected, radix fallback on pool overflow.
+// Table: [H, nd, 16] main-KV page rows in ascending page order, -1 tail when nv <= 16.

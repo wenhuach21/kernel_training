@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+//
+// Octave prefill for CDNA3 (gfx942), head size 256, fp16. Same contract as
+// octave_prefill_rdna3.cu: reads the packed cache directly, everything in the
+// rotated space, phase 1 writes (O, m, l) partials over the cached prefix and
+// phase 2 runs causal attention over the chunk and merges.
+//
+// Both phases compute transposed tiles so that every MFMA result is already in
+// the layout the next MFMA consumes (16x16 MFMA, wave64: lane l holds column
+// l % 16 and rows 4 (l / 16) .. 4 (l / 16) + 3):
+//   S^T[token][q] = K x Q^T      (phase 1: int8 16x16x32, phase 2: fp16)
+//   O^T[dim][q]  += V^T x P^T    (fp16 16x16x16)
+// so P^T comes straight out of the S^T accumulator, one query per lane.
+//
+// Phase 1: one block = 128 query vectors (token, head) of one KV head, 8 waves
+// of 16 query vectors x 256 dims. 256 threads unpack the next 16-token tile
+// into LDS while the current one is consumed.

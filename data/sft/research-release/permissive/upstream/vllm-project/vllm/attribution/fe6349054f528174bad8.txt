@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+//
+// Octave prefill for RDNA3 (gfx11), head size 256, fp16. Reads the packed
+// cache directly; no intermediate buffers. Everything is in the rotated space
+// (the caller rotates Q/K/V of the chunk and rotates the output back).
+//
+// Phase 1 (prefix_attn): attention of the chunk's queries over the cached
+// prefix, split over the prefix length; writes (O, m, l) partials.
+//   One block = 128 query vectors (token, head) of one KV head, so the GQA
+//   heads share every K/V tile. 16 compute waves in pairs: wave g of a pair
+//   holds Q (int8) and O for head dims [128 g, 128 g + 128). 8 loader waves
+//   unpack 16-token tiles into double-buffered LDS, one tile ahead.
+//   QK  S^T[token][q] = K x Q^T with int8 WMMA. K rows hold the int8 codebook
+//       value of every dim. Each wave's 128 dims are two 64-dim blocks with
+//       their own per-token scale; the wave scales both and the pair
+//       exchanges the float partial through LDS.
+//   PV  O^T[dim][q] = V^T x P^T with V as its exact fp16 codebook values; the
+//       V scale is folded into P.
+// Phase 2 (chunk_attn): causal attention over the chunk's own K/V (fp16),
+// merged with the phase-1 partials; writes the output.

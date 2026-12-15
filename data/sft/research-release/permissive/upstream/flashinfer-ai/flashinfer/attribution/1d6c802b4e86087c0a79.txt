@@ -1,0 +1,8 @@
+/*
+ * Copyright (c) 2026, NVIDIA CORPORATION. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Allocation-free staging for Cake's head-dim-256 context kernels.
+ * Product minimum architecture: sm_100a.  The copies themselves use no
+ * architecture-specific instructions and share one SM100a/SM103a source.
+ */

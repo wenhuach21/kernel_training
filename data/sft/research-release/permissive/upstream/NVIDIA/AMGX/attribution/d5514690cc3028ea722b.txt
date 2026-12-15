@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2011 - 2025 NVIDIA CORPORATION. All Rights Reserved.
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+                // scan the current row of A and pick the elts based on the sparsity pattern of P
+
+    // Since CSC format is not supported in AMGX matrix, we instead
+    // compute P^T (which is stored in P) in the CSR format.
+    // Initialize P by performing greedy aggregation based on the coarse set (cf_map)
+    // The values of P remain uninitialized, since at this point we only get the sparsity pattern of P.
+
+    // Extract Aij's from A based on the sparsity pattern of each column of P.
+    // Column major format is used for storage of Aij's.
+
+    // ..................................................................................
+    // Now follows Jacobi smoothing (skip for now since it might be unnecessary)
+    // ..................................................................................
+    // -------------------------- End Compute P code ------------------------------------
+    // ..................................................................................
+    // ..................................................................................
+    // ----------------------- Begin Energy Minimization Code ---------------------------
+    // Given:
+    //        A: the problem matrix
+    //        P: sparsity pattern for P (n x nc)
+    // Main loop (Ma here is the inverse of Ma in the paper)
+    // I. Build Ma.
+    // 0. Allocate space for storing LU factors for each Aij submatrix of A (use dense format)
+    //    There are numCoarse of LU factors.
+    //    Since the number of non-zeros in each column of P determines the size of each Aij,
+    //    we know the dimensions of all Aij based on the row offsets of P^T.
+    // Calculate offset of each Aij matrix in the dense_Aijs array

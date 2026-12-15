@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+//
+// Persistent fused FP8 MQA logits + per-row top-K (K = 512, 1024, 2048; SM100),
+// DeepGEMM/FA4-style: one CTA per SM, barriers and TMEM initialised once, every
+// warp role runs its own loop over blocks claimed (heaviest first) from a
+// global counter, and the sample and scan tiles of a block flow through ONE
+// continuous Q/KV/TMEM pipeline whose stage/phase state is carried across
+// blocks.
+//
+// Roles (384 threads):
+//   warp 8   claimer + Q/weights TMA + drain of math WG1 rows
+//   warp 9   KV TMA (sample tiles via the strided map, then the scan tiles)
+//   warp 10  UMMA issuer
+//   warp 11  linear-term rows + drain of math WG0 rows
+//   warps 0-7 math: sample histogram -> gate -> scan/emit -> selection
+// A block is rescanned exactly (rescan.cuh) when a row's candidate count
+// leaves [K, kCandidatesPerRow], a row's weights are unsafe to scale, or the
+// block's candidates exceed the selection scratch (~11K+ per row): the role
+// loops pause, the CTA rescans its queued blocks, and the loops resume with
+// freshly initialised barriers.

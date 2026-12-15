@@ -1,0 +1,5 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Host-side helpers for the kda_cake engine, compiled with NVRTC next to the
+// frozen CAKE bodies. Not generated; edit freely.

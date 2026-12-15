@@ -1,0 +1,45 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2025-present NVIDIA CORPORATION & AFFILIATES.
+ * All rights reserved.
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+// Launches the CUDA kernel to compute memory offsets and layout information for
+// grouped GEMM
+//
+// This function launches the get_group_gemm_starts kernel with appropriate
+// template parameters based on the output data type. It handles the setup and
+// execution of the offset computation kernel for grouped matrix multiplication
+// operations.
+//
+// Parameters:
+//   a_starts: Output tensor for matrix A pointers
+//   b_starts: Output tensor for matrix B pointers
+//   out_starts: Output tensor for output matrix C pointers
+//   a_tensors: Input matrix A data
+//   b_tensors: Input matrix B data
+//   out_tensors: Output matrix C data
+//   expert_offsets: Expert offset indices
+//   problem_sizes: Matrix dimensions for each expert
+//   M:  Aggregated M dimension across all groups
+//   N: Common N dimension across all groups
+//   K: Common K dimension across all groups
+//   stream: CUDA stream for kernel execution
+
+// Main entry point for grouped matrix multiplication.
+//
+// It handles input validation, output tensor allocation, and dispatches to the
+// appropriate implementation based on the output data type and CUTLASS support
+// availability.
+//
+// Parameters:
+//   a: Input matrix A in BF16 or FP16 format (M x K)
+//   b: Input matrix B in BF16 or FP16 format (G x N x K)
+//   ab_strides: Stride information for matrices A and B across groups
+//   c_strides: Stride information for output matrix C across groups
+//   problem_sizes: Matrix dimensions (M, N, K) for each group
+//   expert_offsets: Offset indices for expert selection in grouped format
+//   out_dtype: Output data type (Half or BFloat16)
+//
+// Returns: Grouped matrix C = A @ B for all groups in the specified
+// output dtype

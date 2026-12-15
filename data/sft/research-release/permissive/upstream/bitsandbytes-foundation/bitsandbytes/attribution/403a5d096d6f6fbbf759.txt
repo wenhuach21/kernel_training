@@ -1,0 +1,3 @@
+/// @brief Auto-dispatch launcher for the sm80+ MMA kernel. Selects MT/NT/KC tile
+///        based on GPU arch, SM count, and shape.
+/// @tparam T Input/output dtype (`__nv_bfloat16` or `half`)

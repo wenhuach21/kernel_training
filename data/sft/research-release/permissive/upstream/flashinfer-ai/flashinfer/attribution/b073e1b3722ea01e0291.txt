@@ -1,0 +1,2 @@
+// The unroll factor 128 for LDGS was chosen based on the compilation/perf results for
+// APEX LN_fwd engines

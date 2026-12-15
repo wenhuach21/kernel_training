@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+//
+// Octave decode on MFMA for CDNA3 (gfx942). Same scheme as the WMMA decode
+// (octave_decode_wmma_rdna3.cu): independent waves, one (split, 16-query row
+// tile) per wave, transposed orientation, codebook bytes fed to fp16 as
+// x + 1152 and debiased afterwards. With 16x16x16 MFMA on wave64 (lane l
+// holds column l % 16 and rows 4 (l / 16) .. + 3 of the result):
+//
+//   QK  S^T[token][q] = K x Q^T. A lane owns one token (l % 16) and, in the
+//       four k-steps of each 64-dim block, the 16 contiguous dims
+//       16 (l / 16) .. + 15 of that block, so its codes are one contiguous
+//       run of the slot. One accumulator per K scale.
+//   PV  O^T[dim][q] = V^T x P^T. Output row r of fragment c is dim 16 r + c,
+//       so a lane reads the 16 contiguous dims 16 (l % 16) .. + 15 of tokens
+//       4 (l / 16) .. + 3. P^T is the S^T accumulator, one query per lane.

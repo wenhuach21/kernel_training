@@ -1,0 +1,10 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Split-KV flash-decode over a q8_0 / q4_0 KV cache, SM120.
+// One CTA owns up to RT = 64 query rows (n_q * G) of one KV head, so each KV tile is read and dequantized once per CTA.
+// K(+mask) and V tiles stream through a CTA-wide cp.async ring as separate commit groups. QK^T uses a
+// (row block x KV column) warp map; P goes through smem as f16, and P.V uses a (D slice x all row blocks) warp map,
+// so each V element is dequantized once per tile. q8_0 / q4_0 codes become f16 via the 0x64xx magic-number trick.
+// Softmax runs in the exp2 domain with scale*log2(e) folded into Q. Partials are f16 (normalized) + f32 (m, l);
+// a second kernel combines the splits.

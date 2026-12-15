@@ -1,0 +1,187 @@
+{
+  "Dao-AILab/causal-conv1d": {
+    "unconfirmed_source_license": 1
+  },
+  "Dao-AILab/flash-attention": {
+    "published_train": 3,
+    "unconfirmed_adaptation": 1
+  },
+  "NVIDIA/AMGX": {
+    "published_train": 4,
+    "source_notice_needs_review": 8,
+    "unconfirmed_adaptation": 28
+  },
+  "NVIDIA/DeepLearningExamples": {
+    "unconfirmed_source_license": 46
+  },
+  "NVIDIA/FasterTransformer": {
+    "published_train": 54,
+    "published_val": 6,
+    "unconfirmed_adaptation": 55,
+    "unconfirmed_source_license": 49
+  },
+  "NVIDIA/Fuser": {
+    "published_train": 28,
+    "published_val": 2,
+    "source_notice_needs_review": 2,
+    "unconfirmed_adaptation": 10
+  },
+  "NVIDIA/MatX": {
+    "source_notice_needs_review": 7
+  },
+  "NVIDIA/Megatron-LM": {
+    "unconfirmed_source_license": 1
+  },
+  "NVIDIA/Model-Optimizer": {
+    "published_train": 9,
+    "published_val": 1,
+    "unconfirmed_adaptation": 2
+  },
+  "NVIDIA/TensorRT": {
+    "published_train": 25,
+    "published_val": 1,
+    "unconfirmed_adaptation": 12,
+    "unconfirmed_source_license": 1
+  },
+  "NVIDIA/TensorRT-LLM": {
+    "published_train": 487,
+    "published_val": 69,
+    "source_notice_needs_review": 123,
+    "unconfirmed_adaptation": 47
+  },
+  "NVIDIA/TransformerEngine": {
+    "published_train": 36,
+    "published_val": 1,
+    "source_notice_needs_review": 7,
+    "unconfirmed_adaptation": 10
+  },
+  "NVIDIA/apex": {
+    "published_train": 4,
+    "source_notice_needs_review": 6,
+    "unconfirmed_adaptation": 11
+  },
+  "NVIDIA/cccl": {
+    "unconfirmed_source_license": 1
+  },
+  "NVIDIA/cuda-samples": {
+    "published_train": 12,
+    "published_val": 1,
+    "unconfirmed_adaptation": 36
+  },
+  "NVIDIA/cudnn-frontend": {
+    "published_train": 21,
+    "published_val": 2,
+    "source_notice_needs_review": 2,
+    "unconfirmed_adaptation": 1
+  },
+  "NVIDIA/cutlass": {
+    "unconfirmed_source_license": 13
+  },
+  "NVIDIA/nccl": {
+    "published_train": 21,
+    "published_val": 1,
+    "source_notice_needs_review": 19,
+    "unconfirmed_adaptation": 2,
+    "unconfirmed_source_license": 2
+  },
+  "NVlabs/instant-ngp": {
+    "published_train": 7,
+    "published_val": 3,
+    "source_notice_needs_review": 8,
+    "unconfirmed_adaptation": 1
+  },
+  "NVlabs/tiny-cuda-nn": {
+    "unconfirmed_source_license": 96
+  },
+  "bitsandbytes-foundation/bitsandbytes": {
+    "published_train": 3,
+    "unconfirmed_adaptation": 1
+  },
+  "bytedance/flux": {
+    "published_train": 3,
+    "published_val": 1,
+    "source_notice_needs_review": 2,
+    "unconfirmed_adaptation": 7
+  },
+  "cupy/cupy": {
+    "published_train": 4,
+    "published_val": 1,
+    "source_notice_needs_review": 8,
+    "unconfirmed_adaptation": 1
+  },
+  "deepseek-ai/DeepEP": {
+    "published_train": 3,
+    "published_val": 1,
+    "unconfirmed_adaptation": 15
+  },
+  "deepspeedai/DeepSpeed": {
+    "published_train": 18,
+    "published_val": 1,
+    "source_notice_needs_review": 1,
+    "unconfirmed_adaptation": 8
+  },
+  "dmlc/dgl": {
+    "published_train": 22,
+    "published_val": 2,
+    "unconfirmed_adaptation": 9
+  },
+  "dmlc/xgboost": {
+    "unconfirmed_source_license": 2
+  },
+  "facebookresearch/faiss": {
+    "published_train": 46,
+    "published_val": 6,
+    "unconfirmed_adaptation": 2
+  },
+  "flashinfer-ai/flashinfer": {
+    "published_train": 340,
+    "published_val": 29,
+    "source_notice_needs_review": 171,
+    "unconfirmed_adaptation": 78
+  },
+  "ggml-org/llama.cpp": {
+    "published_train": 18,
+    "published_val": 2,
+    "source_notice_needs_review": 5,
+    "unconfirmed_adaptation": 8
+  },
+  "kvcache-ai/ktransformers": {
+    "unconfirmed_source_license": 20
+  },
+  "openai/blocksparse": {
+    "unconfirmed_adaptation": 31
+  },
+  "openppl-public/ppl.kernel.cuda": {
+    "published_train": 29,
+    "published_val": 1,
+    "unconfirmed_adaptation": 91
+  },
+  "pytorch/ao": {
+    "source_notice_needs_review": 13
+  },
+  "pytorch/pytorch": {
+    "published_train": 24,
+    "published_val": 3,
+    "source_notice_needs_review": 12,
+    "unconfirmed_adaptation": 47
+  },
+  "rapidsai/raft": {
+    "source_notice_needs_review": 1,
+    "unconfirmed_adaptation": 2
+  },
+  "sgl-project/sglang": {
+    "published_train": 45,
+    "published_val": 8,
+    "source_notice_needs_review": 160,
+    "unconfirmed_adaptation": 47
+  },
+  "tile-ai/tilelang": {
+    "unconfirmed_source_license": 39
+  },
+  "vllm-project/vllm": {
+    "published_train": 116,
+    "published_val": 11,
+    "source_notice_needs_review": 100,
+    "unconfirmed_adaptation": 25
+  }
+}

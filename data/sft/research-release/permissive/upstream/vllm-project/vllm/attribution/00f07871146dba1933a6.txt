@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+// Adapted from DeepGEMM's sm100_fp8_mqa_logits.cuh at 88965b078186.

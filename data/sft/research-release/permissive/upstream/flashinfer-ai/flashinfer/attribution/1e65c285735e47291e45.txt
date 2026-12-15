@@ -1,0 +1,54 @@
+/*
+ * Copyright (c) 2024 by FlashInfer team.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*!
+ * \brief Collect top-k indices based on pivot value with custom output transform (Single Pass).
+ *
+ * This optimized version uses a single pass to write all elements:
+ * - > pivot: use shared memory atomic for local offset within CTA's allocation
+ * - == pivot: use global memory atomic, check if pos < k before writing
+ *
+ * The local_gt_count is computed during the last round of radix select, so we know
+ * exactly how many > pivot elements each CTA has. This allows batched global atomic
+ * (one per CTA) for > pivot elements.
+ *
+ * \tparam BLOCK_THREADS Number of threads per block
+ * \tparam SINGLE_CTA True if single-CTA mode
+ * \tparam OrderedType The ordered integer type
+ * \tparam OutputFunc Functor type: void(uint32_t original_idx, OrderedType ordered_val, int
+ * output_pos)
+ *
+ * \param shared_ordered Shared memory containing ordered values
+ * \param actual_chunk_size Number of elements in this CTA's chunk
+ * \param chunk_start Start index in input for this chunk
+ * \param k Number of top elements to select
+ * \param ordered_pivot The pivot value in ordered representation
+ * \param local_gt_count Number of > pivot elements in this CTA (from radix select)
+ * \param local_histogram Shared memory for counters
+ * \param shared_output_counter Pointer to shared output counter (SINGLE_CTA mode)
+ * \param state RadixRowState pointer for multi-CTA sync (nullptr if SINGLE_CTA)
+ * \param barrier_phase Reference to barrier phase counter (unused in new implementation)
+ * \param ctas_per_group Number of CTAs per group
+ * \param tx Thread index
+ * \param output_func Functor called as output_func(original_idx, ordered_val, output_pos) for each
+ * element
+ */
+
+// ==================== FilteredTopK Implementation ====================
+// Based on sgl-kernel's filter algorithm with multi-dtype support
+
+// Compute optimal VEC_SIZE based on input stride and dtype
+// Returns 1, 2, 4, or 8

@@ -1,0 +1,10 @@
+/*
+ * Copyright (c) 2026, NVIDIA CORPORATION. All rights reserved.
+ * Licensed under the Apache License, Version 2.0.
+ *
+ * Device helpers of the generated generic-shape Cake BGMV MoE bodies. Each helper holds
+ * one copy of an architecture-guarded FMA sequence that the grouped-shrink kernels expand
+ * at every use: sm_100 and later take the packed or bf16 instruction, earlier targets
+ * the scalar FP32 FMAs. The helpers are always inlined; the kernels' device code does not
+ * change.
+ */

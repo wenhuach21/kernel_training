@@ -1,0 +1,47 @@
+// SPDX-FileCopyrightText: 2011 - 2025 NVIDIA CORPORATION. All Rights Reserved.
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+    // compute partition offsets (based on number of elements per partition). Will be modified when calculating partition map.
+
+    // Input:
+    // a matrix with N rows, whose column indices are local indices from 0 to N+M-1,
+    // where M is a number of 1-ring halo vertices
+    // The matrix also contains array "local_to_global_map" of size M, which stores the global index of each halo index
+    // Ex: assuming a column has index N+K, where 0 <= K < M, then it's global id is local_to_global_map[K]
+    // The matrix also contains part_offsets_h and part_offsets array, which stores where each partition begins
+    // Output:
+    // This function creates all the necessary data to to 1-ring exchanges
+    // i.e. list of 1-ring neighbors, B2L_maps for 1-ring, halo_offsets for 1-ring,
+    // Also, the function reorders the halo indices, such that 1-ring indices are in the order
+    // of neighbors, and therefore, exchange_halo doesn't have to be changed (i.e. L2H = identity)
+    // What is does:
+    // Based on the global indices of its halo vertices, count the number of neighbors
+    // For each neighbor, receive the halo indices that will be needed by neighbor
+    // From those, create B2L_maps[0], which contains for all neighbors
+    // This function assumes that:
+    // part_offset is defined
+
+    //reorder based on row permutation
+
+        //reorder based on row permutation
+
+/* WARNING: Exchange halo of the inverse_reordering, which is implicitly based on the local_to_global_map (l2g).
+                Notice that it is implicit in the exchange_halo routine, since you are getting exactly the vector
+                halo elements, which are exactly the elements you need. They however must be shifted by the partition
+                starting points (starting global row indices, which are containe din array part_offsets).
+                This allows us to avoid constructing the global vector for inverse permutation,
+                as is done in reference MATLAB code. */
+
+    // All partitions have to call this, otherwise it fails
+    // Step 1: Figure out which partition should be consolidated together based on their host_name and their PCI-E slot ID
+
+    // ---------------------------------------
+    // MERGE B2L MAPS BASED ON DEST PARTITION
+    // ---------------------------------------
+
+    // Now renumber the row_ids based on lth_maps
+
+        // Permute based on renumbering vector
+
+            // Permute based on renumbering vector

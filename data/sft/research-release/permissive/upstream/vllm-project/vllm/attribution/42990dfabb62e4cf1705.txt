@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+//
+// HY V4 iHC boundary: optional post step, then pre (gate projection, gates and
+// gated channel reduction) and the following RMSNorm.
+//
+//   residual_out[t, j, :] = bf16(post[t, j] * x[t, :] + residual[t, j, :])
+//   mixes[t, n] = sum_k residual_out[t, k] * W[n, k]      (k over hc * hidden)
+//   pre/post gates from mixes and the RMS of residual_out; hidden =
+//   rms_norm(bf16(sum_j pre[t, j] * residual_out[t, j, :]), norm_weight)
+//
+// The two-kernel path follows TensorRT-LLM's fused hyper-connection kernels
+// (cpp/tensorrt_llm/kernels/mhcKernels). Kernel 1 applies the post step and
+// computes per-split sums of squares and the 8 gate projections on tensor
+// cores (mma.sync m16n8k16, N = 8 = number of gates). The FP32 weight is split
+// into three BF16 parts (hi + mid + lo), so the products equal FP32 products
+// and the projection matches an FP32 GEMM up to summation order. Kernel 2 runs
+// one CTA per token: it sums the splits in a fixed order (deterministic),
+// computes the gates, the gated reduction and the RMSNorm. Both kernels use
+// programmatic dependent launch.
+//
+// Rounding: the post step is one FMA, so the new residual is the exact result
+// rounded to BF16 (the unfused Triton kernel contracts only some channels), and
+// the BF16 residual feeds the statistics. The gated reduction then either stays
+// in FP32 into the norm (round_before_norm = false, FMA accumulation, as the
+// HPC library's fused kernel) or is rounded to BF16 first (round_before_norm =
+// true, no FMA, as the unfused path). The norm rounds once.
+//
+// With fp8_out, the finish kernel also quantizes the BF16 hidden state to FP8
+// with one UE8M0 scale per 128 channels, in the packed layout of
+// per_token_group_quant_fp8_packed_for_deepgemm (bitwise equal to it).
+//
+// Up to 48 tokens with the norm fused and round_before_norm false (decode), a
+// single kernel does all of it (ihc_small_kernel): a cluster of 8 or 16 CTAs
+// splits hidden into slices, the gate projection runs on CUDA cores in FP32,
+// and one exchange over the cluster's distributed shared memory gives the
+// gates and both RMS normalizations. The two-kernel path is latency bound at
+// these sizes.
+//
+// Above 1024 tokens with a post step, B200 / B300 run the statistics in
+// ihc_stats_tma_kernel instead: TMA loads, the post step in shared memory and
+// tcgen05 MMAs in separate warps keep the copy at HBM bandwidth. Its finish
+// kernel issues the residual loads before the gates.

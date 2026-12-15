@@ -1,0 +1,15 @@
+/*************************************************************************
+ * Copyright (c) 2022-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ *
+ * See LICENSE for license information.
+ ************************************************************************/
+
+// Dispatch helper: pick the right (IS_PADDED_K, IS_PADDED_M) col-scaling impl
+// specialization at runtime based on the per-block padding predicates. The
+// branching here is uniform across all threads in the block, so the indirect
+// path each block takes still inlines cleanly.
+
+// Dispatch helper: pick the right (IS_PADDED_K, IS_PADDED_M) row-scaling impl
+// specialization at runtime based on the per-block padding predicates. The
+// branching here is uniform across all threads in the block, so the indirect
+// path each block takes still inlines cleanly.

@@ -1,0 +1,3 @@
+    // Compute columns in this chunk (based on chunk start, not thread start)
+
+    // Launch appropriate kernel based on chunk width

@@ -1,0 +1,15 @@
+/*
+ * Multi-LoRA MoE BGMV CUDA Kernel Implementation.
+ *
+ * Two kernels:
+ *   1. Shrink: y[slice, pair, rank] += x[token] @ lora_a[expert, lora_id]
+ *      - Compute-bound, uses async pipeline, RANK_TILE tiling, multi-pair blocking
+ *   2. Expand: y[token, feat] += shrink_out[pair, rank] @ lora_b[expert, lora_id] * topk_weight
+ *      - Memory-bound, uses warp-level reduction
+ *
+ * Grid (shrink): (ceil(num_pairs/PPB), ceil(feat_out/RANK_TILE), num_slices)
+ * Grid (expand): (num_pairs, feat_out/(ty*tz), num_slices)
+ *
+ * Copyright (c) 2025 by FlashInfer team.
+ * Licensed under the Apache License, Version 2.0.
+ */

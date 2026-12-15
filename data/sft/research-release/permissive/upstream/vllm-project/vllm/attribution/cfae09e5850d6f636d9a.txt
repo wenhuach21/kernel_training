@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+//
+// Octave KV cache kernels, head_size 256 with 64 RoPE dims. Portable across
+// the AMD targets vLLM builds (octave_arch.cuh); the WMMA decode tier for
+// gfx11 lives in octave_decode_wmma_rdna3.cu.
+// Format: vllm/v1/attention/ops/rocm_octave.py (the PyTorch reference there
+// is the source of truth for the byte layout).
+//
+//   octave_cache_store   quantize + pack K/V into slots (one wave per slot).
+//   octave_decode        split-KV attention per query group; K dot products
+//                        with int8 dot4 on the codebook values of the packed
+//                        codes, the query quantized to int8 once per block.
+//                        Consecutive query tokens of one request (MTP verify)
+//                        share the KV read.
+//   octave_rotate        the store-time rotations, for the prefill path.
+//
+// Everything is in the rotated space: K and V are sign-flipped and
+// Hadamard-rotated at store time; the query is rotated like K and the
+// attention output is rotated back in the reduce kernel.

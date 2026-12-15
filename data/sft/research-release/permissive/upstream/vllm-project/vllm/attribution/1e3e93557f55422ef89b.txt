@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+//
+// HiSparse decode hot-buffer kernels for sparse MLA (GLM-5 / DeepSeek-V3.2).
+//
+// The swap-in algorithm is a port of SGLang's hisparse
+// load_cache_to_device_buffer kernel (sgl jit_kernel/csrc/hisparse.cuh),
+// adapted to vLLM addressing:
+//  - tokens are keyed by their global KV slot id (block_table-converted
+//    indexer output) instead of in-request positions, so no per-request
+//    host-location table is needed: host pool row i is global slot i.
+//  - each request state owns a fixed region of `hot_size` LRU-managed hot
+//    rows.
+//
+// The kernels only move bytes; they are dtype agnostic.

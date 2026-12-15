@@ -1,0 +1,9 @@
+  // Dispatch based on sort size and sort direction
+  // See Note [warp merge sort WARP_SIZE template param]
+
+  // configure items_per_thread based on device architecture and input size
+
+  // This heuristics is based on the experiment in https://github.com/pytorch/pytorch/pull/74267
+
+  // the below is safe with 0-dimensional tensors because it is based on
+  // TensorInfo which implicitly expands to 1-dimensional.

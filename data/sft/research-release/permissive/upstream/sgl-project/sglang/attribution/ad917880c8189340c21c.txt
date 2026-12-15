@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// gfx950 Kimi-K3 KDA decode: f_b projection, conv1d update, gated delta-rule
+// recurrence and gated RMSNorm fused into one workgroup per (token, head).
+//
+// Each 256-thread workgroup (12 heads of 128 per rank):
+//   1. issues the f_b rows, conv window, gate and norm loads, then the fp32 state
+//   2. f_b projection (16 lanes per row) and depthwise conv1d + SiLU of q, k, v
+//   3. q / k L2 norms, gate decay and the delta-rule update of the 128 x 128 state
+//   4. gated RMSNorm of the output row
+// conv_state and state at state_indices are updated in place. Slot 0 is the
+// padding slot of the mamba pool: its rows are written as zeros and its state
+// is left untouched.

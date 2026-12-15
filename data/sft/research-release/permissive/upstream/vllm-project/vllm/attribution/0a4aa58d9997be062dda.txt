@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+
+  // Detect physical layout from strides (based on full_dim).
+  // HND: head stride > block_offset stride.

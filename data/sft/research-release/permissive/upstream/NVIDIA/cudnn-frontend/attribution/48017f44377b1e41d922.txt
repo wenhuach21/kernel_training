@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Kimi Delta Attention (KDA) chunked prefill for Hopper (sm90), single fused
+// kernel. Compiled with NVRTC and launched through the driver API, following
+// linear_attention/cake/.
+//
+// Provenance: Kernel Factory campaign ph0w0d6jrh4k91j87a1xgkmn78, solution
+// kda_r4_v9 (kernel de6c22b8). Machine-generated; included because it is
+// measurably correct and fast, not because it was reviewed line by line.
+//
+// Verified on H100 80GB HBM3 at the production gate (gate_lower_bound = -5)
+// with a non-zero initial_state, geomean over ten shapes: 53.9 us against
+// FlashKDA's 438.3 us (8.12x), winning all ten. GPU time is 21.6 us of 23.0 us
+// wall at 2048/12/1 under CUPTI -- 1.6-1.8x of the minimum-memory-traffic
+// roofline, so it is close to bandwidth-bound. Accuracy 5.0e-03 to 1.0e-02
+// against an fp64 oracle, against FlashKDA's own 7.5e-03 to 1.0e-02.
+//
+// Two edits from the campaign artifact, both mechanical:
+//   * the host launcher (kda_launch / kda_workspace_bytes) is removed -- NVRTC
+//     compiles device code only, and the launch is reproduced in cuda_host.py;
+//   * kda_fused is given C linkage so it can be looked up by plain name;
+//   * the two host-only includes are replaced (see below).
+// The device code itself is unmodified.

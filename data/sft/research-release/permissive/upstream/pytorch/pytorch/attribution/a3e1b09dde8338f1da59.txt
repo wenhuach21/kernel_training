@@ -1,0 +1,2 @@
+  // We stride over the output including the indexed dimension
+  // (totalSize), and calculate the destination index point based on that

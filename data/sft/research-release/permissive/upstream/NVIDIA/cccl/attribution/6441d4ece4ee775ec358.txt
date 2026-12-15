@@ -1,0 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Bins particles into grid cells every simulation step by sorting them by cell id.
+// The grid has 256 x 256 cells, so cell ids are in [0, 65536).
+// Build: nvcc -O2 -std=c++17 -arch=native --extended-lambda bin_particles.cu -o bin_particles

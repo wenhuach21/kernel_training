@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: 2011 - 2025 NVIDIA CORPORATION. All Rights Reserved.
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+/*
+* Note:
+* This implementation assumes that off-diag entries all have the opposite sign
+* comparing to the diag entry. This is true for most practical cases.
+* It would even work if the offending off-diag entries are just a few.
+* But if there are many off-diag entries violate this assumption,
+* the interpolation based on this strength would be inaccurate.
+* This is explained in "Intro to Algebraic multigrid" by K. Stuben.
+*/

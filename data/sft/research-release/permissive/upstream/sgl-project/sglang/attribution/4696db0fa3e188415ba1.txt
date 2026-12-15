@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// NVFP4 / MXFP8 quantization of this rank's routed MoE rows for the grouped
+// GEMMs: one CTA per local row (rows offsets[0]..offsets[E]); NVFP4 splits each
+// 16-value block over split() lanes, MXFP8 gives each lane 16 values. Other rows
+// are left unset.

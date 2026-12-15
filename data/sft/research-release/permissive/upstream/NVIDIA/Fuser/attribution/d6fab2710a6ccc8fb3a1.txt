@@ -1,0 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2023-present NVIDIA CORPORATION & AFFILIATES.
+ * All rights reserved.
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+// Linearized indexing of idx based on dim, if bool==false that dimension does
+// not participate
+
+// Linearized indexing of idx based on dim. All dimensions participate.

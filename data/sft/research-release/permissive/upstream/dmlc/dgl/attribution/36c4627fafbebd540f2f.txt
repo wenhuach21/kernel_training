@@ -1,0 +1,5 @@
+/**
+ *  Copyright (c) 2020 by Contributors
+ * @file array/cuda/segment_reduce.cuh
+ * @brief Segment reduce kernel function header.
+ */

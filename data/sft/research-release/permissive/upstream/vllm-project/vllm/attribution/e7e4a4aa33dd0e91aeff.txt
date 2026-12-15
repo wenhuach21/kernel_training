@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+//
+// Fused vocab-parallel embedding lookup.
+//
+// With TP > 1 each rank owns a slice of the vocabulary, so the eager path is a
+// range mask, an id shift, an int64 cast, a gather and a masked_fill_ of the
+// gathered rows. This kernel does all of it in one pass: rows owned by another
+// rank are written as zeros, which keeps the following all-reduce exact.
+//
+// The gather is a pure row copy, so the kernel is templated on a byte-vector
+// type instead of the value type and works for any embedding dtype.

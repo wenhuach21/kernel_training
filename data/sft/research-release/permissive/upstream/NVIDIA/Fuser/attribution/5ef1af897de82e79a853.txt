@@ -1,0 +1,71 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2023-present NVIDIA CORPORATION & AFFILIATES.
+ * All rights reserved.
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+// Reduces per-thread values across threads and thread blocks.
+//
+// Function parameters:
+// - out: Per-thread output location
+// - inp_val: Per-thread input value
+// - reduction_op: Scalar reduction function
+// - work_buf: Temporary buffer for cross-block reductions
+// - sync_flags: A vector of integers for synchronizations
+// - shared_buf: Shared memory buffer for intra-block reduction
+//
+// Thread has valid results based on if it's the last block in the grid
+// reduction dimension
+//
+// Template parameters:
+// - X/Y/Z_BLOCK/THREAD: When true, reduces across thread blocks along the X/Y/Z
+//   dimensions
+// - PERSISTENT_REDUCTION: Indicates grid reduction will be called in a loop, or
+//   the result of the grid reduction will be broadcasted and used across the
+//   grid. These requires cross grid communication and the grid synchronizations
+//   here to actually synchronize across the entire grid. When false the grid is
+//   not synchronized, the last block just waits for everyone else to finish and
+//   the other blocks can exit early.
+// - T: Scalar data type of input/output data
+// - Func: Type of scalara reduction function
+//
+// Template parameters X/Y/Z_BLOCK define a group of thread blocks that are
+// reduced together. We call it a reduction segment. Some examples are:
+//
+// Case 1: X/Y/Z_BLOCK == true/true/true -> There is only one segment, which
+// includes all thread blocks. It is effecively the same as the grid.
+//
+// Case 2: X/Y/Z_BLOCK == false/false/false -> Each thread block comprises an
+// individual segment by itself.
+//
+// Case 3: X/Y/Z_BLOCK == true/false/false -> Each segment contains thread
+// blocks that have the same blockDim.x. There will be blockDim.y*blockDim.z
+// such segments.
+//
+// X/Y/Z_THREAD also works similarly as X/Y/Z_BLOCK and defines a
+// group of threads that are reduced togather.
+//
+// After the function completes, only one thread block per reduction segment
+// gets valid reduction results. There is no guarantee which particular block
+// gets the final results.
+//
+// entrance_ind and n_entrances are allowed when PERSISTENT_REDUCTION = false.
+// If a grid reduction call is only called once per thread, entrance_ind == 0
+// and n_entrances == 1. However, grid reduction can be called in a loop in a
+// thread, in that case entrance_ind is the count of times the function has been
+// called, and n_entrances is the total number of times it will be called.
+
+// check required transactions based on data type and vectorization factor
+// ensure each thread in each transaction has no more than 16 bytes which
+// is the maximum allowed vectorization width.
+
+// Main algorithm is same to gridReduce: start with block reduce then write
+// results to gmem, the last block load from gmem and finalize with a block
+// reduction. Main differences:
+// (1) each thread in the iter dim does [vec_size] reductions instead of 1.
+// (2) using [blockIterGroupedYdimReduce] instead of [blockReduce].
+// (3) ensures vectorized load/store to gmem.
+// Specifically, the new para [vec_size] is the vecotrization factor in the
+// iteration dimension. It is used in outer reduction to reduce calling this
+// grid reduction from [vec_size] times to only 1 time. Its value is limited
+// to 1, 2, 4, 8, 16 based on the hardware support and input data type.

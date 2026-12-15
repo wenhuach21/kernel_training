@@ -22,6 +22,11 @@ python -m kernel_training.rl.run_rl --model YOUR_CHAT_MODEL --train-data example
 
 **Execution warning:** The RL reward worker and parity scorer execute Python or native code. A subprocess and a timeout are not security boundaries. Only run code you trust, or use a dedicated, externally isolated environment with no credentials or access to sensitive files.
 
+## Datasets and experiments
+
+- [WeNet kernel SFT subset](data/sft/wenet/README.md): 12 training rows and one validation row with pinned source and upstream attribution.
+- [SFT answer-format experiment](data/experiments/sft_format/README.md): aggregate KernelBench results for kernel-only, runnable-program, and mixed formats.
+
 ## License
 
-The code and original examples in this release are under [Apache-2.0](LICENSE). This release does not include the upstream CUDA corpus, full SFT or RL splits, or KernelBench data. If you supply your own data, check the license at each source revision and retain the notices and license text required by that source.
+The project code and original examples are under [Apache-2.0](LICENSE). See the dataset directory for its upstream license and notices. This release does not include the full CUDA corpus or SFT/RL splits, or the KernelBench task sources.

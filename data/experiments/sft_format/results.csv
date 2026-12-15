@@ -1,0 +1,5 @@
+configuration,correct_tasks,evaluated_tasks
+baseline,1,19
+kernel_only,4,19
+runnable_program,1,19
+mixed,3,19
